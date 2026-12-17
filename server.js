@@ -1,4 +1,3 @@
-
 const http = require('http'), fs = require('fs'), path = require('path');
 const po = require('./po'), analyse = require('./analyse');
 po.connect();
@@ -7,7 +6,9 @@ const serial = f => { const r = queue.then(f); queue = r.catch(() => {}); return
 
 async function signal(assets, tf, min) {
   let best, none = 'Aucune position fiable pour le moment';
+  const t0 = Date.now();
   for (const asset of assets) {
+    if (Date.now() - t0 > 20000) break; // on ne dépasse pas 20 s d'analyse
     try {
       await po.refresh(asset, tf);
       let C = po.candles(asset, tf);
@@ -35,7 +36,7 @@ async function result(asset, tf, entry, dir) {
   }
   return done.length === 4 ? { won: false, step: 3 } : { step: done.length };
 }
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams;
   const send = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
@@ -52,7 +53,7 @@ http.createServer(async (req, res) => {
   }
   const file = path.join(__dirname, 'public', u.pathname === '/' ? 'index.html' : path.normalize(u.pathname));
   fs.readFile(file, (e, body) => {
-    res.writeHead(e ? 404 : 200, { 'Content-Type': (types[path.extname(file)] || 'text/plain') + '; charset=utf-8' });
+    res.writeHead(e ? 404 : 200, { 'Content-Type': types[path.extname(file)] || 'text/plain' });
     res.end(e ? 'Introuvable' : body);
   });
 }).listen(process.env.PORT || 3000, () => console.log('DonsXD Signal en ligne'));
