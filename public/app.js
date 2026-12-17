@@ -1,6 +1,5 @@
-
 const MARKETS = {
-  Devises: ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'AUDCAD', 'EURJPY', 'GBPJPY'],
+  Devises: ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'AUDCAD', 'EURJPY', 'GBPJPY', 'USDCAD', 'NZDUSD', 'EURGBP', 'EURCHF', 'EURNZD', 'CADCHF', 'CHFJPY', 'AEDCNY', 'NGNUSD', 'KESUSD', 'ZARUSD', 'USDBDT', 'USDBRL', 'USDCLP', 'USDCOP', 'USDEGP', 'USDMXN', 'USDMYR', 'USDPHP', 'USDRUB', 'USDVND'],
   Indices: ['SP500', 'NASUSD', 'DJI30', 'JPN225', 'D30EUR', 'F40EUR', '100GBP', 'AUS200'],
   Actions: ['#AAPL', '#MSFT', '#TSLA', 'AMZN', '#FB', 'NFLX', '#INTC', '#BA']
 };
@@ -8,12 +7,14 @@ for (const k in MARKETS) MARKETS[k] = MARKETS[k].map(a => a + '_otc');
 const TF = { 5: '5s', 15: '15s', 30: '30s', 60: '1m', 300: '5m' };
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const cfg = { theme: 'agent', son: true, voix: true, min: 75, watch: MARKETS.Devises, ...load('cfg', {}) };
+const cfg = { theme: 'agent', son: true, voix: true, min: 75, watch: MARKETS.Devises.slice(0, 8), ...load('cfg', {}) };
 let hist = load('hist', []), list = load('list', []);
 let page = -1, cat = 'Devises', asset = MARKETS.Devises[0], tf = 60, radar = false, scanned, scanning, msg = {}, link = {}, audio;
 const save = () => { try { localStorage.cfg = JSON.stringify(cfg); localStorage.hist = JSON.stringify(hist.slice(0, 300)); localStorage.list = JSON.stringify(list.slice(-20)); } catch {} };
 const name = a => a.replace('_otc', ' OTC').replace('#', '').replace(/^([A-Z]{3})([A-Z]{3}) /, '$1/$2 ');
 const hm = (ms, s) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', ...(s && { second: '2-digit' }) });
+const lg = t => `<span class="lg">${t.icon}${t.logo ? `<img src="${t.logo}" alt="" hidden onload="this.hidden=false;this.previousElementSibling.remove()" onerror="this.remove()">` : ''}</span>`;
+const fond = () => { const t = theme(), f = t.fonds ? t.fonds[page + 1] : t.fond; return f ? `<img class="fond" src="${f}" alt="" onerror="this.remove()">` : ''; };
 const theme = () => THEMES[cfg.theme] || THEMES.agent;
 const btn = (act, label, sel, cls = '') => `<button data-a="${act}" class="${sel ? 'sel' : ''} ${cls}" aria-pressed="${!!sel}">${label}</button>`;
 const row = (a, b) => `<div class="row"><span>${a}</span><span>${b}</span></div>`;
@@ -69,9 +70,9 @@ function render() {
   document.documentElement.dataset.theme = cfg.theme;
   if (page < 0) {
     $('nav').innerHTML = '';
-    $('app').innerHTML = `<div class="access">${t.icon}<h1>DonsXD Signal</h1><small>Accès réservé à l’agent</small><div class="finger">${svg([12, 24, 36, 48, 60, 72].map(r => `<path d="M${90 - r} 150V90a${r} ${r} 0 0 1 ${2 * r} 0v40"/>`).join(''), '', '0 0 180 160')}</div><p><small>Pose ton doigt pour t’identifier</small></p><br>${btn('enter', 'Entrer', 0, 'cta')}</div>`;
+    $('app').innerHTML = fond() + `<div class="access">${lg(t)}<h1>DonsXD Signal</h1><small>Accès réservé à l’agent</small><div class="finger">${svg([12, 24, 36, 48, 60, 72].map(r => `<path d="M${90 - r} 150V90a${r} ${r} 0 0 1 ${2 * r} 0v40"/>`).join(''), '', '0 0 180 160')}</div><p><small>Pose ton doigt pour t’identifier</small></p><br>${btn('enter', 'Entrer', 0, 'cta')}</div>`;
   } else {
-    $('app').innerHTML = `<header>${t.icon}<div><h1>${t.titles[page]}</h1><small class="sub">DonsXD Signal</small></div></header>${pages[page](t)}`;
+    $('app').innerHTML = fond() + `<header>${lg(t)}<div><h1>${t.titles[page]}</h1><small class="sub">DonsXD Signal</small></div></header>${pages[page](t)}`;
     $('nav').innerHTML = t.tabs.map((l, i) => btn('page:' + i, l, i === page)).join('');
   }
   timers();
